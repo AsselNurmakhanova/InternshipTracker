@@ -16,11 +16,13 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
-from tracker.views import login, signup
+from tracker.views import login_view, signup_view, logout_view, tracker
 
 urlpatterns = [
     path('', include('tracker.urls')),
     path('admin/', admin.site.urls),
-    path('login/', login, name='login'),
-    path('signup/', signup, name='signup'),
+    path('login/', login_view, name='login'),
+    path('logout/', logout_view, name='logout'),
+    path('signup/', signup_view, name='signup'),
+    path('tracker/', tracker, name='tracker'),
 ]

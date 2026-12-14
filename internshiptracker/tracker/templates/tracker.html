@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Applications{% endblock %}
+{% block body_class %}dashboard-shell{% endblock %}
+{% block styles %}<link href="{% static 'tracker.css' %}" rel="stylesheet">{% endblock %}
+
+{% block content %}
+    <aside class="sidebar d-none d-lg-flex">
+        <a class="brand" href="{% url 'tracker' %}">
+            <span class="brand-mark"><i class="bi bi-compass-fill"></i></span>
+            <span>InternTrack</span>
+        </a>
+        <p class="sidebar-label">WORKSPACE</p>
+        <nav class="sidebar-nav" aria-label="Main navigation">
+            <a class="nav-link active" href="{% url 'tracker' %}" aria-current="page">
+                <i class="bi bi-grid-1x2-fill"></i><span>Overview</span>
+            </a>
+            <a class="nav-link" href="#internships">
+                <i class="bi bi-briefcase"></i><span>My internships</span>
+            </a>
+        </nav>
+        <div class="sidebar-bottom dropdown">
+            <button class="profile-trigger" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account options">
+                <span class="profile-mark" id="profile-initial">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</span>
+                <span class="profile-copy">
+                    <strong id="profile-name">{{ request.user.first_name|default:request.user.username|default:"Student" }}</strong>
+                    <span>Internship seeker</span>
+                </span>
+                <i class="bi bi-three-dots profile-menu-icon" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu account-menu">
+                <div class="account-menu-heading">Signed in as <strong>{{ request.user.username }}</strong></div>
+                <a class="dropdown-item" href="{% url 'login' %}">
+                    <i class="bi bi-person-switch" aria-hidden="true"></i> Switch account
+                </a>
+                <div class="dropdown-divider"></div>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="dropdown-item logout-item" type="submit">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Log out
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <div class="mobile-header d-lg-none">
+        <a class="brand" href="{% url 'tracker' %}">
+            <span class="brand-mark"><i class="bi bi-compass-fill"></i></span>
+            <span>InternTrack</span>
+        </a>
+        <div class="dropdown">
+            <button class="mobile-account" id="mobile-profile-initial" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account options">
+                {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+            </button>
+            <div class="dropdown-menu dropdown-menu-end account-menu">
+                <div class="account-menu-heading">Signed in as <strong>{{ request.user.username }}</strong></div>
+                <a class="dropdown-item" href="{% url 'login' %}">
+                    <i class="bi bi-person-switch" aria-hidden="true"></i> Switch account
+                </a>
+                <div class="dropdown-divider"></div>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="dropdown-item logout-item" type="submit">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Log out
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <main class="dashboard-main">
+        <header class="page-heading">
+            <div>
+                <p class="overline">YOUR CAREER, IN MOTION</p>
+                <h1>Application tracker</h1>
+                <p class="page-subtitle">Keep every opportunity and next step in view.</p>
+            </div>
+            <button class="btn btn-1" type="button" data-bs-toggle="modal" data-bs-target="#addInternshipModal">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add internship
+            </button>
+        </header>
+
+        {% for message in messages %}
+        <div class="alert alert-success alert-dismissible fade show" role="status">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+
+        <section class="summary-row" aria-label="Application summary">
+            <div class="summary-icon"><i class="bi bi-briefcase-fill"></i></div>
+            <div>
+                <span class="summary-label">Applications in your tracker</span>
+                <strong class="summary-number" id="internship-count">{{ internship_count }}</strong>
+            </div>
+            <span class="summary-note"><i class="bi bi-check2-circle"></i> Keep your next step close</span>
+        </section>
+
+        <section class="application-section" id="internships">
+            <div class="section-toolbar">
+                <div>
+                    <h2>My internships</h2>
+                    <p>Review your saved roles and application progress.</p>
+                </div>
+                <label class="search-box" for="internship-search">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input id="internship-search" name="q" type="search" placeholder="Search roles or companies" autocomplete="off"
+                           value="{{ search_query }}"
+                           hx-get="{% url 'tracker' %}"
+                           hx-trigger="input changed delay:300ms, search"
+                           hx-target="#internship-rows"
+                           hx-select="#internship-rows"
+                           hx-swap="innerHTML">
+                </label>
+            </div>
+
+            <div class="table-frame">
+                <div class="table-responsive">
+                    <table class="table internship-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Company</th>
+                                <th scope="col">Role</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Date applied</th>
+                                <th scope="col">Details</th>
+                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="internship-rows">
+                            {% for internship_row in internships %}
+                            <tr class="internship-row" data-status="{{ internship_row.status|slugify }}">
+                                <td>
+                                    <div class="company-cell">
+                                        <span class="company-mark">{{ internship_row.company|slice:":1"|upper }}</span>
+                                        <span>{{ internship_row.company }}</span>
+                                    </div>
+                                </td>
+                                <td>{{ internship_row.role }}</td>
+                                <td><span class="status-pill">{{ internship_row.get_status_display|default:internship_row.status }}</span></td>
+                                <td>
+                                    {% if internship_row.date_applied %}
+                                        {{ internship_row.date_applied|date:"M j, Y" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if internship_row.notes %}
+                                        {{ internship_row.notes|truncatechars:80 }}
+                                    {% elif internship_row.job_url %}
+                                        {{ internship_row.job_url|urlize }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <span class="empty-icon"><i class="bi bi-briefcase" aria-hidden="true"></i></span>
+                                        <h3>{% if search_query %}No matching internships{% else %}No internships yet{% endif %}</h3>
+                                        <p>{% if search_query %}Try a different search term.{% else %}Add an internship to start tracking your applications.{% endif %}</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <footer class="dashboard-footer">Good luck, bro</footer>
+    </main>
+
+    <div class="modal fade" id="addInternshipModal" tabindex="-1" aria-labelledby="addInternshipTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content add-modal">
+                <div class="modal-header">
+                    <div>
+                        <p class="overline mb-1">NEW OPPORTUNITY</p>
+                        <h2 class="modal-title" id="addInternshipTitle">Add an internship</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post" action="{% url 'tracker' %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label" for="{{ form.company.id_for_label }}">Company</label>
+                                {{ form.company }}
+                                {{ form.company.errors }}
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label" for="{{ form.role.id_for_label }}">Role</label>
+                                {{ form.role }}
+                                {{ form.role.errors }}
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label" for="{{ form.status.id_for_label }}">Status</label>
+                                {{ form.status }}
+                                {{ form.status.errors }}
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label" for="{{ form.date_applied.id_for_label }}">Date applied</label>
+                                {{ form.date_applied }}
+                                {{ form.date_applied.errors }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="{{ form.job_url.id_for_label }}">Job posting link <span class="optional-label">Optional</span></label>
+                                {{ form.job_url }}
+                                {{ form.job_url.errors }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="{{ form.notes.id_for_label }}">Notes <span class="optional-label">Optional</span></label>
+                                {{ form.notes }}
+                                {{ form.notes.errors }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-1"><i class="bi bi-check2" aria-hidden="true"></i> Save internship</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block page_scripts %}
+    {% if show_add_modal %}
+    <script>
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('addInternshipModal')).show();
+    </script>
+    {% endif %}
+{% endblock %}

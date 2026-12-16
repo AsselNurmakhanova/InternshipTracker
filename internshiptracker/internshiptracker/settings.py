@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'tracker',
+    'webpush',
 ]
 
 MIDDLEWARE = [
@@ -99,6 +100,11 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+WEBPUSH_SETTINGS = {
+   "VAPID_PUBLIC_KEY": "BJzfrGMskol_G3K7u2VVllfJcz10X6BmHMt1xP5QPSull819lFBcKp3Cr9NZur8F-PQY2-Q06R2bSslihJ3mf8E",
+   "VAPID_PRIVATE_KEY": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgdk8WYVBZyzlkxAffWN80scbCa3AqiwVBclX2XII0DoGhRANCAASc36xjLJKJfxtyu7tlVZZXyXM9dF+gZhzLdcT+UD0rpZfNfZRQXCqdwq/TWbq/Bfj0GNvkNOkdm0rJYoSd5n/B",
+   "VAPID_ADMIN_EMAIL": "wypsen3030@gmail.com"
+}
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/

@@ -25,4 +25,5 @@ urlpatterns = [
     path('logout/', logout_view, name='logout'),
     path('signup/', signup_view, name='signup'),
     path('tracker/', tracker, name='tracker'),
+    path("webpush/", include("webpush.urls")),
 ]

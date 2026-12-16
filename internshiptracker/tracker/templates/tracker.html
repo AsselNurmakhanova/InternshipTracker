@@ -1,6 +1,8 @@
 {% extends "base.html" %}
+{% load webpush_notifications %}
 {% load static %}
 {% block title %}Applications{% endblock %}
+{% block head_meta %}{% webpush_header %}{% endblock %}
 {% block body_class %}dashboard-shell{% endblock %}
 {% block styles %}<link href="{% static 'tracker.css' %}" rel="stylesheet">{% endblock %}
 
@@ -234,6 +236,10 @@
         </div>
     </div>
 
+    <aside class="notification-subscribe" aria-label="Notification subscription">
+        {% webpush_button with_class="notification-subscribe-button" %}
+    </aside>
+
 {% endblock %}
 
 {% block page_scripts %}
@@ -242,4 +248,59 @@
         bootstrap.Modal.getOrCreateInstance(document.getElementById('addInternshipModal')).show();
     </script>
     {% endif %}
+    <script>
+        (function () {
+            const button = document.getElementById('webpush-subscribe-button');
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+
+            if (!button || !csrfToken) {
+                console.error('The notification subscription controls could not be initialized.');
+                return;
+            }
+
+            let subscribeRequested = false;
+
+            function sendConfirmation() {
+                fetch("{% url 'send_notification_confirmation' %}", {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'X-CSRFToken': csrfToken.value
+                    }
+                }).then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('Notification request failed with status ' + response.status);
+                    }
+                }).catch(function (error) {
+                    console.error('Could not send the confirmation notification.', error);
+                });
+            }
+
+            function updateButtonLabel() {
+                const subscribed = button.textContent.trim().startsWith('Unsubscribe');
+                const label = subscribed ? 'Unsubscribe from notifications' : 'Subscribe to notifications';
+
+                if (button.textContent.trim() !== label) {
+                    button.textContent = label;
+                }
+
+                if (subscribeRequested && subscribed) {
+                    subscribeRequested = false;
+                    sendConfirmation();
+                }
+            }
+
+            button.addEventListener('click', function () {
+                subscribeRequested = !button.textContent.trim().startsWith('Unsubscribe');
+            });
+
+            new MutationObserver(updateButtonLabel).observe(button, {
+                childList: true,
+                characterData: true,
+                subtree: true
+            });
+
+            updateButtonLabel();
+        })();
+    </script>
 {% endblock %}

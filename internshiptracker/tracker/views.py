@@ -1,9 +1,12 @@
+import json
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
-from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import render, redirect
+from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User
+from webpush.utils import send_notification_to_user
 from .forms import InternshipForm
 from .models import Internship
 
@@ -67,8 +70,9 @@ def tracker(request):
     search_query = request.GET.get("q", "").strip()
     internships = Internship.objects.filter(user=request.user)
     if search_query:
-        internships = internships.filter(
-            Q(company__icontains=search_query) | Q(role__icontains=search_query)
+        internships = (
+            internships.filter(company__icontains=search_query)
+            | internships.filter(role__icontains=search_query)
         )
 
     context = {
@@ -79,3 +83,14 @@ def tracker(request):
         "show_add_modal": show_add_modal,
     }
     return render(request, "tracker.html", context)
+
+
+@login_required(login_url="login")
+@require_POST
+def send_notification_confirmation(request):
+    payload = json.dumps({
+        "head": "Notifications enabled",
+        "body": "You're all set to receive InternTrack updates.",
+    })
+    send_notification_to_user(request.user, payload, ttl=60)
+    return JsonResponse({"success": True})

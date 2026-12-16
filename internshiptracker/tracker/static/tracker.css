@@ -515,6 +515,40 @@ body {
     text-align: right;
 }
 
+.notification-subscribe {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 20;
+}
+
+.notification-subscribe button {
+    padding: 9px 13px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--burgundy);
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.notification-subscribe button:hover {
+    background: var(--dark-burgundy);
+}
+
+.notification-subscribe #webpush-message {
+    display: none !important;
+}
+
+@media (max-width: 480px) {
+    .notification-subscribe {
+        right: 12px;
+        bottom: 12px;
+    }
+}
+
 .mobile-header {
     display: flex;
     align-items: center;

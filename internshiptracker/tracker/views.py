@@ -18,9 +18,9 @@ def login_view(request):
         username = request.POST.get('username')
         password = request.POST.get('password')
         if not User.objects.filter(username=username).exists():
-            messages.error(request, 'Invalid username')
+            messages.error(request, 'Invalid username') # do inv uesrnam eand pass
             return redirect('login')
-        user = authenticate(username=username, password=password) # check
+        user = authenticate(username=username, password=password) 
         if user is None:
             messages.error(request, "Invalid password")
             return redirect('login')
@@ -36,15 +36,15 @@ def signup_view(request):
         username = request.POST.get('username')
         password = request.POST.get('password')
         if User.objects.filter(username=username).exists():
-            messages.info(request, "username already taken!")
+            messages.info(request, "username already taken")
             return redirect('signup')
-        user = User.objects.create_user(
+        User.objects.create_user(
             username=username,
             first_name=first_name,
             last_name=last_name,
             password=password
         )
-        messages.success(request, "account created successfully!")
+        messages.success(request, "account created successfully")
         return redirect('login')
     return render(request, 'signup.html')
 
@@ -52,37 +52,30 @@ def logout_view(request):
     logout(request)
     return redirect('login')
 
-@login_required(login_url="login")
+@login_required(login_url="login") # redirect unauthenticated users
 def tracker(request):
-    show_add_modal = False
     if request.method == "POST":
         form = InternshipForm(request.POST)
         if form.is_valid():
-            internship = form.save(commit=False)
+            internship = form.save(commit=False) #
             internship.user = request.user
             internship.save()
             messages.success(request, "Internship added successfully.")
             return redirect("tracker")
-        show_add_modal = True
     else:
         form = InternshipForm()
 
     search_query = request.GET.get("q", "").strip()
     internships = Internship.objects.filter(user=request.user)
     if search_query:
-        internships = (
-            internships.filter(company__icontains=search_query)
-            | internships.filter(role__icontains=search_query)
-        )
+        internships = internships.filter(company__icontains=search_query) | internships.filter(role__icontains=search_query)
 
-    context = {
+    return render(request, "tracker.html", {
         "form": form,
         "internships": internships,
         "internship_count": Internship.objects.filter(user=request.user).count(),
         "search_query": search_query,
-        "show_add_modal": show_add_modal,
-    }
-    return render(request, "tracker.html", context)
+    })
 
 
 @login_required(login_url="login")

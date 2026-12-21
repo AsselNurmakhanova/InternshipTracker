@@ -16,6 +16,9 @@ With Internship Tracker, you can easily monitor the status of each application, 
 - Django
 - Bootstrap
 - HTMX
+- PWA
+- webpush
+
 
 <<<<<<< HEAD
 ## Push notifications

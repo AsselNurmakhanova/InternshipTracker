@@ -26,4 +26,5 @@ urlpatterns = [
     path('signup/', signup_view, name='signup'),
     path('tracker/', tracker, name='tracker'),
     path("webpush/", include("webpush.urls")),
+    path("", include("pwa.urls")),
 ]

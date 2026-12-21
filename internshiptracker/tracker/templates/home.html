@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block styles %}
+{% load pwa %}
+{% progressive_web_app_meta %}
 <link href="{% static 'style.css' %}" rel="stylesheet">
 {% endblock %}
 {% block content %}
